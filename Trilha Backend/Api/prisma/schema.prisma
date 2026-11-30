@@ -11,11 +11,23 @@ model room {
   id      Int   @id @default(autoincrement())
   quartos Int
   preco   Float
+  reservation reservation?
+
 }
 
 model user{
   id      Int       @id @default(autoincrement())
   Nome    String    @unique
   senha   String
+  reservation reservation[]
   
+}
+
+model reservation{
+  id      Int     @id @default(autoincrement())
+  user    user    @relation(fields: [userid],references: [id])
+  userid  Int     
+  room    room    @relation(fields: [roomid], references: [id])
+  roomid  Int     @unique
+  data    DateTime @unique
 }

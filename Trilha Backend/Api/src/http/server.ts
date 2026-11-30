@@ -4,6 +4,7 @@ import { serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-
 import { CreateUser } from "./CreateUser";
 import fastifyJwt from "@fastify/jwt";
 import {Login} from "./login"
+import { ReserveController } from "./reserveController";
 
 
 const app = fastify().withTypeProvider<ZodTypeProvider>()
@@ -14,6 +15,7 @@ app.setValidatorCompiler(validatorCompiler)
 app.register(RoomController)
 app.register(CreateUser)
 app.register(Login)
+app.register(ReserveController)
 
 app.register(fastifyJwt,{
     secret: "segredinhokaka"
