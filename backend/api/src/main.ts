@@ -10,13 +10,6 @@ import { IdSchema, SalaSchema, UserSchema, withFallback } from "./common.ts";
 import { hashPass, verify } from "./pass.ts";
 import fastifyJwt from "@fastify/jwt";
 
-// O fastify não permite o uso nativo de decoradores no typescript sem uma declaração prévia.
-declare module "fastify" {
-  interface FastifyInstace {
-    auth: (req: FastifyRequest, rep: FastifyReply) => Promise<void> | void;
-  }
-}
-
 const fastify = Fastify({
   logger: true,
 })
@@ -29,7 +22,7 @@ fastify.register(fastifyJwt, {
   sign: { expiresIn: "1h" },
 });
 fastify.addHook("preHandler", async (req, reply) => {
-  if (req.url.startsWith("/room")) {
+  if (req.url.startsWith("/room") || req.url.startsWith("/reservation")) {
     try {
       await req.jwtVerify();
     } catch (_) {
@@ -94,7 +87,11 @@ fastify.post(
 
 fastify.get(
   "/room",
-  { schema: { response: { 200: z.array(SalaSchema) } } },
+  {
+    schema: {
+      response: { 200: z.array(z.intersection(SalaSchema, IdSchema)) },
+    },
+  },
   () => db.sala.findMany(),
 );
 fastify.delete(
@@ -186,6 +183,152 @@ fastify.patch(
     } else {
       reply.status(404).send({ message: "Sala inexistente" });
     }
+  },
+);
+
+// lógica para as reservas
+
+fastify.get(
+  "/reservations",
+  {
+    schema: {
+      response: {
+        200: z.array(
+          z.object({
+            id: z.string(),
+            quando: z.coerce.date(),
+            salaId: z.string(),
+          }),
+        ),
+      },
+    },
+  },
+  async (req, reply) => {
+    const user = await req.jwtDecode<{ id: string }>();
+    const reservas = await db.reserva.findMany({
+      where: { reservadorId: user.id },
+      select: { quando: true, salaId: true, id: true },
+    });
+    reply.code(200).send(reservas);
+  },
+);
+
+fastify.delete(
+  "/reservation/:id",
+  {
+    schema: {
+      params: IdSchema,
+      response: {
+        200: z.object({ message: z.literal("OK") }),
+        403: z.object({
+          message: z.literal("Você não é responsável por essa reserva"),
+        }),
+        404: z.object({ message: z.literal("Reserva inexistente") }),
+      },
+    },
+  },
+  async (req, reply) => {
+    const reserva = await db.reserva.findUnique({
+      where: { id: req.params.id },
+    });
+    if (reserva === null)
+      return void reply.status(404).send({ message: "Reserva inexistente" });
+    // o 'void' é pra assegurar que o retorno será undefined, e que não haja possibilidade de conflito com o sistema de retorno e resposta do fastify
+    // Mas, precisamos retornar nesse ponto para que a função cesse execução.
+    if ((await req.jwtDecode<{ id: string }>()).id !== reserva.reservadorId)
+      return void reply
+        .status(403)
+        .send({ message: "Você não é responsável por essa reserva" });
+    await db.reserva.delete({
+      where: { id: req.params.id },
+    });
+    reply.status(200).send({ message: "OK" });
+  },
+);
+fastify.post(
+  "/reservation",
+  {
+    schema: {
+      body: z.object({
+        quando: z.coerce.date(),
+        sala: z.string(),
+      }),
+      response: {
+        201: z.object({ message: z.literal("OK"), id: z.string() }),
+        400: z.object({
+          message: z.literal("Reserva desta sala já existente neste horário"),
+        }),
+        404: z.object({ message: z.literal("Sala inexistente.") }),
+      },
+    },
+  },
+  async (req, reply) => {
+    if ((await db.sala.findUnique({ where: { id: req.body.sala } })) === null)
+      return void reply.code(404).send({ message: "Sala inexistente." });
+
+    if (
+      (await db.reserva.findUnique({
+        where: { quando: req.body.quando, salaId: req.body.sala },
+      })) !== null
+    )
+      return void reply
+        .code(400)
+        .send({ message: "Reserva desta sala já existente neste horário" });
+
+    const { id } = await db.reserva.create({
+      data: {
+        reservadorId: (await req.jwtDecode<{ id: string }>()).id,
+        salaId: req.body.sala,
+        quando: req.body.quando,
+      },
+    });
+    reply.status(201).send({ message: "OK", id });
+  },
+);
+
+fastify.patch(
+  "/reservation/:id",
+  {
+    schema: {
+      body: z.object({ quando: z.coerce.date() }),
+      params: IdSchema,
+      response: {
+        200: z.object({ message: z.literal("OK") }),
+        400: z.object({
+          message: z.literal("Reserva desta sala já existente neste horário"),
+        }),
+        403: z.object({
+          message: z.literal("Você não é responsável por essa reserva"),
+        }),
+        404: z.object({ message: z.literal("Reserva inexistente") }),
+      },
+    },
+  },
+  async (req, reply) => {
+    const maybeReserva = await db.reserva.findUnique({
+      where: { id: req.params.id },
+    });
+    if (maybeReserva === null)
+      return void reply.status(404).send({ message: "Reserva inexistente" });
+    if (
+      (await req.jwtDecode<{ id: string }>()).id !== maybeReserva.reservadorId
+    )
+      return void reply
+        .status(403)
+        .send({ message: "Você não é responsável por essa reserva" });
+    if (
+      (await db.reserva.findUnique({
+        where: { quando: req.body.quando, salaId: maybeReserva.salaId },
+      })) !== null
+    )
+      return void reply
+        .status(400)
+        .send({ message: "Reserva desta sala já existente neste horário" });
+    await db.reserva.update({
+      where: { id: req.params.id },
+      data: { quando: req.body.quando },
+    });
+    reply.send({ message: "OK" });
   },
 );
 

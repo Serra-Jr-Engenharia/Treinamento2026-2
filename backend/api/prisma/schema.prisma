@@ -1,4 +1,4 @@
-// This is your Prisma schema file,
+  // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
@@ -18,6 +18,7 @@ model Sala {
   capacidade Int
   local      String
   descricao  String
+  reservas Reserva[]
 
   @@map("salas")
 }
@@ -27,5 +28,18 @@ model User {
   senha String
   email String @unique
   nome String
+  reservas Reserva[]
+
   @@map("users")
+}
+
+model Reserva {
+  id String @id @default(uuid())
+  quando DateTime
+  reservadorId String
+  salaId String
+  reservador User @relation(fields: [reservadorId], references: [id])
+  sala Sala @relation(fields: [salaId], references: [id])
+
+  @@map("reservas")
 }
