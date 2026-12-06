@@ -449,6 +449,8 @@ app.get('/rooms/:roomId/reservations', { preHandler: [autenticarUsuario] }, asyn
   }
 });
 
-app.listen({ port: 3333 }).then(() => {
-  console.log('Servidor a rodar na porta 3333.');
+const port = Number(process.env.PORT) || 3333;
+
+app.listen({ port, host: '0.0.0.0' }).then(() => {
+  console.log(`Servidor a rodar na porta ${port}.`);
 });

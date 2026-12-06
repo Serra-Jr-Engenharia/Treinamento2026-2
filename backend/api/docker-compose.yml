@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: serrajr-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: db_salas
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: serrajr-api
+    restart: unless-stopped
+    ports:
+      - "3333:3333"
+    environment:
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@db:3306/db_salas
+      JWT_SECRET: ${JWT_SECRET:-chave-secreta-desenvolvimento-serrajr}
+      PORT: 3333
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
