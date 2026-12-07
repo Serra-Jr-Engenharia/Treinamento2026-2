@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    env_file:
+      - ./.env
+    ports:
+      - "3000"
+  mysql:
+    image: mysql:lts
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: senha-super-secreta
+      MYSQL_DATABASE: api_db
+      MYSQL_USER: api_user
+      MYSQL_PASSWORD: senhausuario
+    ports:
+      - "3306"
+    volumes:
+      - mysql_data:/var/lib/msql
+
+volumes:
+  mysql_data:
