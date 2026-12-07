@@ -1,8 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma";
 import { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import z, { date, number } from "zod";
-import { send } from "node:process";
+import z from "zod";
 
 export  const ReserveController:FastifyPluginAsyncZod = async app =>{
     app.addHook("onRequest", async (request,reply)=> {
@@ -27,9 +26,12 @@ export  const ReserveController:FastifyPluginAsyncZod = async app =>{
                         id:     z.number(),
                         userid: z.number(),
                         roomid: z.number(),
-                        data:   z.date()
+                        data:   z.date(),
                     }),
                     500: z.object({
+                        error: z.string()
+                    }),
+                    400: z.object({
                         error: z.string()
                     })
                 }
@@ -70,7 +72,9 @@ export  const ReserveController:FastifyPluginAsyncZod = async app =>{
         }
     }, async(_,reply)=>{
         try{
-            const reserve = await prisma.reservation.findMany();
+            const reserve = await prisma.reservation.findMany({
+        
+            });
             return reply.send(reserve)
         }
         catch{
@@ -98,7 +102,10 @@ export  const ReserveController:FastifyPluginAsyncZod = async app =>{
                 }),
                 500: z.object({
                     error: z.string()
-                })
+                }),
+                400: z.object({
+                        error: z.string()
+                    })
             }
         }
     },async (request,reply)=>{

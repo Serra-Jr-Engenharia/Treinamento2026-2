@@ -2,4 +2,6 @@ node_modules
 /src/generated/prisma
 .env
 .claude
+.windsurf
+.agents
 /src/generated/prisma

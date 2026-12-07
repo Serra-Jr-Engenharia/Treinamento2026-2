@@ -7,14 +7,25 @@ import { verifyPassword } from "../utils/hash";
 
 export  const Login:FastifyPluginAsyncZod = async app =>{
 
-    const loginSchema = z.object({
-        Nome: z.string(),
-        senha: z.string(),
-    })
 
-    app.post('/login', async (req,res) =>{
+    app.post('/login',{
+        schema:{
+            body: z.object({
+                Nome:  z.string(),
+                senha: z.string(),
+            }),
+            response:{
+                200: z.object({
+                    token: z.string(),
+                }),
+                400: z.object({
+                    error:   z.string(),
+                })
+            }
+        }
+    }, async (req,res) =>{
 
-        const { Nome , senha } = loginSchema.parse(req.body)
+        const { Nome , senha } = req.body
 
         const user = await prisma.user.findUnique({
             where: { Nome } ,
@@ -31,7 +42,7 @@ export  const Login:FastifyPluginAsyncZod = async app =>{
         return res.status(400).send({error: "senha errada"});
     }
 
-    const token =  app.jwt.sign({id: user.id , Nome: user.Nome})
+    const token =  app.jwt.sign({id: user.id , Nome: user.Nome},{expiresIn: "1h"})
 
     return res.status(200).send({ token })
 

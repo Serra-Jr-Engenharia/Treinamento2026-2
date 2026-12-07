@@ -30,6 +30,9 @@ export  const RoomController:FastifyPluginAsyncZod = async app =>{
             }),
             500: z.object({
                 error: z.string(),
+            }),
+            400: z.object({
+                error: z.string()
             })
         }
         }
@@ -92,6 +95,9 @@ export  const RoomController:FastifyPluginAsyncZod = async app =>{
                     preco:   z.number()
                 }),
                 500: z.object({
+                    error: z.string()
+                }),
+                400: z.object({
                     error: z.string()
                 })
             }
