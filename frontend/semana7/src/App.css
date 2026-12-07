@@ -1,0 +1,170 @@
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.cabecalho {
+  background-color: #001830;
+  min-height: 97px;
+  display: flex;
+  align-items: center;
+  padding: 16px 24px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1153px;
+  margin: 0 auto;
+}
+
+.titulo {
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.conteudo {
+  flex: 1;
+  padding: 48px 24px 64px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.campo {
+  width: 100%;
+  height: 48px;
+  background-color: #ffffff;
+  border: 2px solid #ff6600;
+  border-radius: 22px;
+  padding: 0 24px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #001830;
+  outline: none;
+}
+
+.campo::placeholder {
+  color: #9b9b9b;
+}
+
+.campo:focus {
+  box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.2);
+}
+
+.botao-adicionar {
+  width: 266px;
+  height: 48px;
+  margin: 8px auto 0;
+  background-color: #ff6600;
+  border: 2px solid #ff6600;
+  border-radius: 22px;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.botao-adicionar:hover {
+  opacity: 0.9;
+}
+
+.lista-receitas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+.card-receita {
+  background-color: #ff6600;
+  border-radius: 22px;
+  min-height: 91px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+}
+
+.card-conteudo {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.card-nome {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-texto {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.botao-remover {
+  grid-column: 3;
+  justify-self: end;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.botao-remover:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.rodape {
+  background-color: #001830;
+  min-height: 83px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.rodape-texto {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .titulo {
+    font-size: 28px;
+  }
+
+  .lista-receitas {
+    grid-template-columns: 1fr;
+  }
+
+  .botao-adicionar {
+    width: 100%;
+    max-width: 266px;
+  }
+}
